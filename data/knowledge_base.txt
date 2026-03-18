@@ -1,0 +1,93 @@
+RAG (Retrieval-Augmented Generation) Overview
+=============================================
+RAG is a technique that combines information retrieval with large language model generation. Instead of relying solely on the parametric knowledge encoded in a model's weights during training, RAG augments the generation process by first retrieving relevant documents from an external knowledge base, then using those documents as context for the language model to generate a grounded, accurate response.
+
+The key advantage of RAG is that it dramatically reduces hallucination - the tendency of LLMs to generate plausible-sounding but factually incorrect information. By grounding the model's responses in retrieved documents, RAG ensures that answers are based on real, verifiable sources rather than learned statistical patterns.
+
+RAG Architecture Components
+============================
+A RAG system consists of five core components working in sequence. The first is document ingestion, where raw documents from files, databases, or APIs are loaded into the system. The second is text chunking, where documents are split into smaller, overlapping segments that fit within the model's context window. The third is embedding generation, where each chunk is converted into a dense numerical vector that captures its semantic meaning. The fourth is vector storage, where these embeddings are indexed in a vector database for efficient similarity search. The fifth is generation, where the language model receives the original query plus retrieved context and generates a grounded response.
+
+FAISS Vector Store
+==================
+FAISS (Facebook AI Similarity Search) is an open-source library developed by Meta Research for efficient similarity search in high-dimensional vector spaces. FAISS supports multiple indexing strategies including flat (exact search), IVF (inverted file index for approximate search), and HNSW (hierarchical navigable small world graphs). For most RAG applications, FAISS with a flat index provides the best precision, while IVF-based indexes offer better performance at scale with slight accuracy trade-offs.
+
+When performing a similarity search in FAISS, the library computes distances between the query vector and all indexed vectors. The L2 (Euclidean) distance is commonly used, where a smaller distance indicates higher similarity. The similarity score can be derived from the L2 distance as: similarity = 1 / (1 + L2_distance).
+
+Text Chunking Strategies
+========================
+Text chunking is one of the most critical factors in RAG quality. Poor chunking leads to context bleeding, where semantically unrelated content ends up in the same chunk, confusing the retrieval model. The most effective chunking strategy uses recursive character splitting with a chunk size of 512 tokens and a chunk overlap of 64 tokens. The overlap ensures that sentences or concepts split at chunk boundaries are still fully captured by at least one chunk.
+
+Chunk size selection involves a trade-off between precision and recall. Smaller chunks (256-512 tokens) provide more precise retrieval but may lack full context. Larger chunks (1024-2048 tokens) provide more context but reduce retrieval precision. In practice, 512 tokens with 64-token overlap provides the best balance for most use cases.
+
+Embeddings and Semantic Search
+================================
+Embeddings are dense numerical representations of text in a continuous vector space. OpenAI's text-embedding-3-small model produces 1536-dimensional vectors where texts with similar meanings are positioned close together. This property enables semantic search - finding documents by meaning rather than keyword matching.
+
+The embedding model is trained on billions of text pairs to ensure that semantically similar texts produce similar vectors. When you embed the query "What is a neural network?" and the document "Neural networks are computational models inspired by biological brains", their vectors will be close in the 1536-dimensional space, enabling accurate retrieval.
+
+LangChain Framework
+===================
+LangChain is an open-source framework for building applications powered by language models. It provides abstractions for document loaders, text splitters, embedding models, vector stores, and retrieval chains. The RetrievalQA chain in LangChain orchestrates the full RAG pipeline: it takes a query, retrieves relevant documents from a vector store, formats them into a prompt, and calls the language model to generate a response.
+
+LangChain supports dozens of vector stores including FAISS, Pinecone, Chroma, Weaviate, and Milvus. It also supports multiple LLM providers including OpenAI, Anthropic, Cohere, and local models through Ollama and HuggingFace.
+
+LlamaIndex vs LangChain
+========================
+LlamaIndex (formerly GPT Index) is purpose-built for RAG with more sophisticated indexing and retrieval options. It offers tree indexes, list indexes, keyword table indexes, and graph indexes natively. LlamaIndex provides better document parsing with support for PDFs, Word documents, HTML, and structured data out of the box.
+
+LangChain is more flexible for building complex agent workflows where RAG is one component among many. It has broader tool integrations and better support for multi-step reasoning chains. For pure RAG applications, LlamaIndex often requires less boilerplate. For agentic systems that include RAG as one step, LangChain provides better orchestration.
+
+Prompt Engineering for RAG
+===========================
+The prompt template in a RAG system critically affects output quality. An effective RAG prompt instructs the model to use only the provided context, acknowledge when information is insufficient, and cite the sources it draws from. Temperature should be set to 0.0 for factual RAG applications to ensure deterministic, grounded responses.
+
+The "stuff" chain type in LangChain concatenates all retrieved chunks into a single prompt. For very long contexts, the "map-reduce" chain type summarizes each chunk separately then combines the summaries. The "refine" chain type iteratively refines an answer by processing one chunk at a time.
+
+FastAPI Backend Architecture
+==============================
+FastAPI is a modern Python web framework for building high-performance APIs. It uses Python type hints for automatic request validation and generates OpenAPI documentation automatically. FastAPI is built on Starlette for the web layer and Pydantic for data validation.
+
+For a RAG backend, FastAPI provides the HTTP layer that exposes the RAG engine as REST endpoints. Key endpoints include POST /api/query for running the full pipeline, POST /api/index for building the vector index, GET /api/search for raw chunk retrieval, and GET /api/stats for pipeline metrics. CORS middleware enables the frontend to call the API from a browser.
+
+Vector Database Comparison
+============================
+FAISS is optimal for single-machine deployments with datasets up to tens of millions of vectors. It runs entirely in memory with optional disk persistence and has no network overhead. Pinecone is a managed cloud vector database with automatic scaling, metadata filtering, and namespace support. ChromaDB is an open-source embedded vector database with a simple Python API ideal for development and prototyping. Weaviate is a full-featured vector search engine with GraphQL API, multi-tenancy, and hybrid search combining dense and sparse retrieval.
+
+For the RAG pipeline in this project, FAISS was chosen for its zero-dependency operation, sub-millisecond search performance, and full local control without API costs.
+
+MLOps and Model Deployment
+===========================
+Deploying RAG systems in production requires attention to latency, scalability, and observability. Key considerations include caching frequent query embeddings to reduce OpenAI API calls, implementing rate limiting to manage costs, logging all queries and responses for quality monitoring, and setting up alerting on retrieval quality degradation.
+
+A production RAG pipeline should track metrics including average retrieval time, average generation time, top similarity scores per query, and user satisfaction signals. These metrics enable continuous improvement of the chunking strategy, embedding model, and prompt template.
+
+Microservices Architecture
+===========================
+Modern backend systems use microservices architecture where each service has a single responsibility and communicates via REST APIs or message queues. A RAG system can be decomposed into an embedding service, a vector search service, an LLM service, and an orchestration service. This decomposition enables independent scaling - the embedding service can scale separately from the LLM service based on load patterns.
+
+Kubernetes is used to orchestrate containerized microservices, providing automatic scaling, health checks, rolling deployments, and service discovery. Docker containers ensure consistent environments across development, staging, and production.
+
+Distributed Systems Concepts
+==============================
+Distributed systems must handle failures gracefully through redundancy and replication. A FAISS index can be replicated across multiple nodes for fault tolerance. The CAP theorem states that distributed systems can guarantee at most two of consistency, availability, and partition tolerance simultaneously. For RAG systems, eventual consistency is generally acceptable - a slightly stale index is better than unavailable search.
+
+Sharding distributes data across multiple nodes to enable horizontal scaling. A vector database can be sharded by document source, time range, or hash of the document ID. Each shard handles a subset of similarity searches, and results are merged and re-ranked by the orchestration layer.
+
+Python Best Practices
+=====================
+Production Python code should use type hints for all function signatures, enabling static analysis and IDE support. Pydantic models provide runtime validation of API request and response schemas. Environment variables should be loaded through a centralized config object rather than scattered os.getenv calls. Async functions using asyncio enable high concurrency without threading overhead.
+
+Unit tests should cover individual functions with mocked dependencies. Integration tests verify the full pipeline end-to-end. The pytest framework with fixtures enables clean, readable test organization. Code coverage above 80% is generally considered adequate for production services.
+
+Software Engineering Principles
+================================
+Clean code follows the single responsibility principle - each function and class should do one thing well. The dependency inversion principle states that high-level modules should not depend on low-level modules; both should depend on abstractions. This is implemented through dependency injection, where dependencies are passed to objects rather than created internally.
+
+SOLID principles guide object-oriented design: Single Responsibility, Open-Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion. These principles reduce coupling between modules, making code easier to test, extend, and maintain.
+
+CI/CD and DevOps
+=================
+Continuous Integration runs automated tests on every code commit, catching bugs before they reach production. GitHub Actions workflows can run tests, linting, and security scanning automatically. Continuous Deployment automatically deploys passing builds to staging or production environments.
+
+Infrastructure as Code using Terraform defines cloud resources in version-controlled configuration files. This enables reproducible environments, easy rollbacks, and auditable infrastructure changes. Docker Compose simplifies local development by defining all service dependencies in a single YAML file.

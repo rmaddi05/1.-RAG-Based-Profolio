@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask Ritik - RAG Portfolio</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050810;
+      --bg2: #080d1a;
+      --bg3: #0d1528;
+      --surface: #111827;
+      --surface2: #1a2540;
+      --border: #1e2d4a;
+      --border2: #2a3f63;
+      --accent: #4fc3f7;
+      --accent2: #00e5ff;
+      --accent3: #7c6fdb;
+      --green: #4caf50;
+      --red: #ff5252;
+      --yellow: #ffc107;
+      --text: #e8f0fe;
+      --text2: #8892b0;
+      --text3: #4a5568;
+      --glow: rgba(79, 195, 247, 0.15);
+      --glow2: rgba(79, 195, 247, 0.05);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none
+    }
+
+    /* Cursor */
+    .cursor {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%)
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(79, 195, 247, 0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.15s ease
+    }
+
+    /* BG */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(79, 195, 247, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(79, 195, 247, 0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0
+    }
+
+    .glow-orb {
+      position: fixed;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(79, 195, 247, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbF 28s ease-in-out infinite
+    }
+
+    @keyframes orbF {
+
+      0%,
+      100% {
+        transform: translate(0, 0)
+      }
+
+      33% {
+        transform: translate(500px, 200px)
+      }
+
+      66% {
+        transform: translate(200px, 500px)
+      }
+    }
+
+    /* Nav */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 6vw;
+      background: rgba(5, 8, 16, 0.88);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border)
+    }
+
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 2px
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px
+    }
+
+    .nav-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text2);
+      text-decoration: none;
+      cursor: none;
+      transition: color 0.2s
+    }
+
+    .nav-link:hover {
+      color: var(--accent)
+    }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text3)
+    }
+
+    .ndot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pu 2s ease-in-out infinite
+    }
+
+    @keyframes pu {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.3
+      }
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 100px 6vw 60px;
+      gap: 60px
+    }
+
+    .h-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      animation: fU 0.8s ease 0.2s forwards
+    }
+
+    .h-tag::before {
+      content: '';
+      display: inline-block;
+      width: 32px;
+      height: 1px;
+      background: var(--accent)
+    }
+
+    .h-title {
+      font-size: clamp(44px, 5.5vw, 84px);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -3px;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fU 0.8s ease 0.4s forwards
+    }
+
+    .h-title .t1 {
+      display: block;
+      color: var(--text)
+    }
+
+    .h-title .t2 {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(79, 195, 247, 0.35)
+    }
+
+    .h-title .t3 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text
+    }
+
+    .h-desc {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.9;
+      margin-bottom: 40px;
+      max-width: 480px;
+      opacity: 0;
+      animation: fU 0.8s ease 0.6s forwards
+    }
+
+    .h-actions {
+      display: flex;
+      gap: 12px;
+      opacity: 0;
+      animation: fU 0.8s ease 0.8s forwards
+    }
+
+    .btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 13px 28px;
+      border: none;
+      cursor: none;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-block
+    }
+
+    .btn-p {
+      background: var(--accent);
+      color: var(--bg);
+      clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%)
+    }
+
+    .btn-p:hover {
+      background: var(--accent2);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(79, 195, 247, 0.35)
+    }
+
+    .btn-o {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border2)
+    }
+
+    .btn-o:hover {
+      border-color: var(--accent);
+      background: var(--glow2)
+    }
+
+    /* Profile card */
+    .profile-card {
+      opacity: 0;
+      animation: fL 0.8s ease 1s forwards
+    }
+
+    .pc-inner {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      padding: 40px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .pc-inner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent3))
+    }
+
+    .pc-name {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 4px
+    }
+
+    .pc-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 2px;
+      margin-bottom: 24px
+    }
+
+    .pc-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px
+    }
+
+    .pc-row:last-child {
+      border-bottom: none
+    }
+
+    .pc-key {
+      color: var(--text3);
+      width: 80px;
+      flex-shrink: 0
+    }
+
+    .pc-val {
+      color: var(--text2)
+    }
+
+    .pc-val.green {
+      color: var(--green)
+    }
+
+    .pc-val.accent {
+      color: var(--accent)
+    }
+
+    .pc-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 24px
+    }
+
+    .pc-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 4px 10px;
+      background: var(--glow2);
+      border: 1px solid var(--border2);
+      color: var(--accent)
+    }
+
+    /* Sections */
+    section {
+      position: relative;
+      z-index: 10;
+      padding: 100px 6vw
+    }
+
+    .sec-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .sec-lbl::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent)
+    }
+
+    .sec-title {
+      font-size: clamp(28px, 4vw, 52px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin-bottom: 60px
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: all 0.7s ease
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0)
+    }
+
+    /* Demo section */
+    .demo-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px
+    }
+
+    .d-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden
+    }
+
+    .d-hdr {
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .d-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--text2);
+      text-transform: uppercase
+    }
+
+    .d-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 3px 8px;
+      border: 1px solid var(--border2)
+    }
+
+    .badge-idle {
+      color: var(--text3);
+      border-color: var(--border)
+    }
+
+    .badge-run {
+      color: var(--yellow);
+      border-color: var(--yellow)
+    }
+
+    .badge-done {
+      color: var(--green);
+      border-color: var(--green)
+    }
+
+    .d-body {
+      padding: 24px
+    }
+
+    /* API call row */
+    .api-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      margin-bottom: 16px
+    }
+
+    .api-m {
+      padding: 2px 7px;
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 8px;
+      letter-spacing: 1px
+    }
+
+    .api-u {
+      color: var(--text2);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .api-s {
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 9px
+    }
+
+    /* Input */
+    .inp-wrap {
+      position: relative;
+      margin-bottom: 18px
+    }
+
+    .q-inp {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 13px 16px;
+      padding-right: 90px;
+      outline: none;
+      transition: all 0.2s;
+      cursor: none
+    }
+
+    .q-inp:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 20px var(--glow)
+    }
+
+    .q-inp::placeholder {
+      color: var(--text3)
+    }
+
+    .q-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      padding: 7px 14px;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      cursor: none;
+      font-weight: 700;
+      text-transform: uppercase;
+      transition: all 0.2s
+    }
+
+    .q-btn:hover {
+      background: var(--accent2)
+    }
+
+    .q-btn:disabled {
+      background: var(--border2);
+      color: var(--text3)
+    }
+
+    /* Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 22px
+    }
+
+    .chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 5px 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      cursor: none;
+      transition: all 0.2s
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    /* Tracker */
+    .tracker {
+      display: flex;
+      flex-direction: column;
+      gap: 7px
+    }
+
+    .ts {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 13px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      transition: all 0.3s
+    }
+
+    .ts.active {
+      border-color: var(--accent);
+      background: rgba(79, 195, 247, 0.05)
+    }
+
+    .ts.done {
+      border-color: var(--green);
+      background: rgba(76, 175, 80, 0.04)
+    }
+
+    .ts-icon {
+      font-size: 15px;
+      width: 26px;
+      text-align: center;
+      flex-shrink: 0
+    }
+
+    .ts-info {
+      flex: 1
+    }
+
+    .ts-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text)
+    }
+
+    .ts-stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+      margin-top: 1px
+    }
+
+    .ts.active .ts-stat {
+      color: var(--accent)
+    }
+
+    .ts.done .ts-stat {
+      color: var(--green)
+    }
+
+    .ts-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+      flex-shrink: 0
+    }
+
+    .ts.done .ts-time {
+      color: var(--green)
+    }
+
+    /* Response */
+    .resp-box {
+      min-height: 200px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      line-height: 1.85;
+      color: var(--text);
+      margin-bottom: 14px;
+      position: relative
+    }
+
+    .resp-empty {
+      color: var(--text3);
+      font-style: italic;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      text-align: center;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .resp-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px
+    }
+
+    .meta-p {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 3px 10px;
+      background: var(--glow);
+      border: 1px solid var(--border2);
+      color: var(--accent)
+    }
+
+    /* Sources */
+    .src-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--text3);
+      text-transform: uppercase;
+      margin: 18px 0 10px
+    }
+
+    .src-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text2);
+      margin-bottom: 4px;
+      transition: all 0.2s;
+      cursor: none
+    }
+
+    .src-row:hover {
+      border-color: var(--border2);
+      background: var(--surface)
+    }
+
+    .src-rank {
+      color: var(--accent);
+      font-size: 9px;
+      flex-shrink: 0
+    }
+
+    .src-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .src-bar {
+      width: 56px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      flex-shrink: 0
+    }
+
+    .src-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 2px;
+      transition: width 0.5s ease
+    }
+
+    .src-score {
+      color: var(--green);
+      font-size: 9px;
+      flex-shrink: 0;
+      width: 32px;
+      text-align: right
+    }
+
+    .src-preview {
+      display: none;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: none;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--text2);
+      line-height: 1.7
+    }
+
+    /* Chunk map */
+    .ck-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--text3);
+      text-transform: uppercase;
+      margin: 18px 0 8px
+    }
+
+    .ck-map {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px
+    }
+
+    .ck {
+      height: 9px;
+      background: var(--border);
+      border-radius: 1px;
+      transition: all 0.4s ease
+    }
+
+    .ck.hit {
+      background: var(--accent);
+      box-shadow: 0 0 6px rgba(79, 195, 247, 0.5)
+    }
+
+    .ck-legend {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--text3);
+      margin-top: 7px;
+      display: flex;
+      gap: 14px
+    }
+
+    /* Experience timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 2px
+    }
+
+    .tl-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s
+    }
+
+    .tl-item:hover {
+      border-color: var(--border2);
+      background: var(--surface2)
+    }
+
+    .tl-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: var(--accent)
+    }
+
+    .tl-item:nth-child(2)::before {
+      background: var(--accent3)
+    }
+
+    .tl-item:nth-child(3)::before {
+      background: var(--green)
+    }
+
+    .tl-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 20px
+    }
+
+    .tl-role {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px
+    }
+
+    .tl-co {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent)
+    }
+
+    .tl-date {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text3);
+      flex-shrink: 0
+    }
+
+    .tl-bullets {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .tl-b {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--text2);
+      line-height: 1.7;
+      display: flex;
+      gap: 10px
+    }
+
+    .tl-b::before {
+      content: '→';
+      color: var(--accent);
+      flex-shrink: 0
+    }
+
+    .tl-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px
+    }
+
+    .tl-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 3px 8px;
+      background: var(--glow2);
+      border: 1px solid var(--border);
+      color: var(--text3)
+    }
+
+    /* Skills grid */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px
+    }
+
+    .sk-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px;
+      transition: all 0.3s
+    }
+
+    .sk-group:hover {
+      border-color: var(--border2)
+    }
+
+    .sk-cat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 14px
+    }
+
+    .sk-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px
+    }
+
+    .sk-item {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      padding: 4px 10px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      transition: all 0.2s
+    }
+
+    .sk-item:hover {
+      border-color: var(--accent);
+      color: var(--accent)
+    }
+
+    /* Stats bar */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-top: 2px
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px 24px;
+      text-align: center;
+      transition: all 0.3s
+    }
+
+    .stat-box:hover {
+      border-color: var(--border2)
+    }
+
+    .stat-v {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 6px
+    }
+
+    .stat-l {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--text3);
+      text-transform: uppercase
+    }
+
+    /* Setup */
+    .setup-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start
+    }
+
+    .s-step {
+      display: flex;
+      gap: 20px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .s-step:last-child {
+      border-bottom: none
+    }
+
+    .s-n {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--border2);
+      flex-shrink: 0;
+      line-height: 1;
+      transition: color 0.3s
+    }
+
+    .s-step:hover .s-n {
+      color: var(--accent)
+    }
+
+    .s-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px
+    }
+
+    .s-desc {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--text2);
+      line-height: 1.7;
+      margin-bottom: 10px
+    }
+
+    .s-cmd {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent)
+    }
+
+    .s-cmd::before {
+      content: '$ ';
+      color: var(--green)
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid var(--border);
+      padding: 44px 6vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .ft-brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text3);
+      line-height: 1.9
+    }
+
+    .ft-brand span {
+      color: var(--accent)
+    }
+
+    .ft-links {
+      display: flex;
+      gap: 20px
+    }
+
+    .ft-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text3);
+      text-decoration: none;
+      cursor: none;
+      transition: color 0.2s
+    }
+
+    .ft-link:hover {
+      color: var(--accent)
+    }
+
+    /* Animations */
+    @keyframes fU {
+      from {
+        opacity: 0;
+        transform: translateY(24px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes fL {
+      from {
+        opacity: 0;
+        transform: translateX(24px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: sp 0.7s linear infinite
+    }
+
+    @keyframes sp {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      padding: 13px 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      z-index: 9999;
+      transform: translateY(100px);
+      transition: transform 0.3s ease
+    }
+
+    .toast.show {
+      transform: translateY(0)
+    }
+
+    .toast.ok {
+      border-color: var(--green);
+      color: var(--green)
+    }
+
+    .toast.warn {
+      border-color: var(--yellow);
+      color: var(--yellow)
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg)
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 3px
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent)
+    }
+
+    @media(max-width:1024px) {
+      .hero {
+        grid-template-columns: 1fr
+      }
+
+      .profile-card {
+        display: none
+      }
+
+      .demo-wrap {
+        grid-template-columns: 1fr
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .stats-row {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .setup-wrap {
+        grid-template-columns: 1fr
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 20px
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="grid-bg"></div>
+  <div class="glow-orb"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">ASK_RITIK v2.0</div>
+    <div class="nav-links">
+      <a href="#demo" class="nav-link">Demo</a>
+      <a href="#experience" class="nav-link">Experience</a>
+      <a href="#skills" class="nav-link">Skills</a>
+      <a href="#setup" class="nav-link">Setup</a>
+    </div>
+    <div class="nav-status">
+      <div class="ndot" id="apiDot"></div>
+      <span id="apiTxt">Checking API...</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="h-tag">RAG Portfolio Demo · Build in Public</div>
+      <h1 class="h-title">
+        <span class="t1">Ask me</span>
+        <span class="t2">anything</span>
+        <span class="t3">about Ritik</span>
+      </h1>
+      <p class="h-desc">
+        This is a real RAG system.<br>
+        Knowledge base: my resume, projects, skills.<br>
+        Backend: FastAPI + FAISS + sentence-transformers.<br>
+        LLM: <strong style="color:var(--accent)">Claude (Anthropic)</strong>.
+      </p>
+      <div class="h-actions">
+        <a href="#demo" class="btn btn-p">Try the Demo</a>
+        <a href="#setup" class="btn btn-o">Run Locally</a>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="pc-inner">
+        <div class="pc-name">Ritik Kumar Maddi</div>
+        <div class="pc-title">SOFTWARE ENGINEER · MS CS</div>
+        <div class="pc-row"><span class="pc-key">UNIVERSITY</span><span class="pc-val">Florida Atlantic
+            University</span></div>
+        <div class="pc-row"><span class="pc-key">GPA</span><span class="pc-val green">3.89 / 4.0</span></div>
+        <div class="pc-row"><span class="pc-key">LOCATION</span><span class="pc-val">Delray Beach, FL</span></div>
+        <div class="pc-row"><span class="pc-key">VISA</span><span class="pc-val accent">OPT Eligible</span></div>
+        <div class="pc-row"><span class="pc-key">EXPERIENCE</span><span class="pc-val">2+ Years</span></div>
+        <div class="pc-row"><span class="pc-key">EMAIL</span><span class="pc-val">maddiritikkumar@gmail.com</span></div>
+        <div class="pc-tags">
+          <span class="pc-tag">Java</span>
+          <span class="pc-tag">Python</span>
+          <span class="pc-tag">TypeScript</span>
+          <span class="pc-tag">React</span>
+          <span class="pc-tag">AWS</span>
+          <span class="pc-tag">LangChain</span>
+          <span class="pc-tag">FAISS</span>
+          <span class="pc-tag">RAG</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section id="demo"
+    style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="sec-lbl">Interactive Demo</div>
+    <h2 class="sec-title reveal">Ask the RAG system<br>about my background</h2>
+
+    <div class="demo-wrap reveal">
+
+      <!-- Left: Input + Pipeline -->
+      <div class="d-panel">
+        <div class="d-hdr">
+          <div class="d-title">Query Input</div>
+          <div class="d-badge badge-idle" id="runBadge">IDLE</div>
+        </div>
+        <div class="d-body">
+          <div class="api-row">
+            <span class="api-m">POST</span>
+            <span class="api-u">http://localhost:8000/api/query</span>
+            <span class="api-s" id="httpStatus">-</span>
+          </div>
+
+          <div class="inp-wrap">
+            <input type="text" class="q-inp" id="qInp" placeholder="Ask about my experience, skills, or projects..." />
+            <button class="q-btn" id="runBtn" onclick="runQuery()">Run →</button>
+          </div>
+
+          <div class="chips">
+            <button class="chip" onclick="sq(this)">What is Ritik's experience?</button>
+            <button class="chip" onclick="sq(this)">What projects has Ritik built?</button>
+            <button class="chip" onclick="sq(this)">What AI/ML skills does Ritik have?</button>
+            <button class="chip" onclick="sq(this)">Tell me about the RAG project</button>
+            <button class="chip" onclick="sq(this)">What companies has Ritik worked at?</button>
+            <button class="chip" onclick="sq(this)">Is Ritik eligible to work in the US?</button>
+            <button class="chip" onclick="sq(this)">What is Ritik's GPA?</button>
+            <button class="chip" onclick="sq(this)">What is Ritik's tech stack?</button>
+          </div>
+
+          <div
+            style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:9px">
+            Pipeline Execution</div>
+          <div class="tracker">
+            <div class="ts" id="ts1">
+              <div class="ts-icon">📝</div>
+              <div class="ts-info">
+                <div class="ts-name">Query Processing</div>
+                <div class="ts-stat" id="ts1s">Waiting</div>
+              </div>
+              <div class="ts-time" id="ts1t">-</div>
+            </div>
+            <div class="ts" id="ts2">
+              <div class="ts-icon">🧠</div>
+              <div class="ts-info">
+                <div class="ts-name">Embedding Generation</div>
+                <div class="ts-stat" id="ts2s">Waiting</div>
+              </div>
+              <div class="ts-time" id="ts2t">-</div>
+            </div>
+            <div class="ts" id="ts3">
+              <div class="ts-icon">🔍</div>
+              <div class="ts-info">
+                <div class="ts-name">FAISS Vector Search</div>
+                <div class="ts-stat" id="ts3s">Waiting</div>
+              </div>
+              <div class="ts-time" id="ts3t">-</div>
+            </div>
+            <div class="ts" id="ts4">
+              <div class="ts-icon">📊</div>
+              <div class="ts-info">
+                <div class="ts-name">Context Ranking</div>
+                <div class="ts-stat" id="ts4s">Waiting</div>
+              </div>
+              <div class="ts-time" id="ts4t">-</div>
+            </div>
+            <div class="ts" id="ts5">
+              <div class="ts-icon">🤖</div>
+              <div class="ts-info">
+                <div class="ts-name">Claude Generation</div>
+                <div class="ts-stat" id="ts5s">Waiting</div>
+              </div>
+              <div class="ts-time" id="ts5t">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Response + Sources -->
+      <div class="d-panel">
+        <div class="d-hdr">
+          <div class="d-title">Claude Response</div>
+          <div class="d-badge badge-idle" id="respBadge">IDLE</div>
+        </div>
+        <div class="d-body">
+          <div class="resp-box" id="respBox">
+            <div class="resp-empty" id="respEmpty">
+              <span>🤖</span>
+              Ask me anything about Ritik's background,<br>skills, projects, or career goals.
+            </div>
+            <div id="respText" style="display:none"></div>
+          </div>
+
+          <div class="resp-meta" id="respMeta" style="display:none">
+            <div class="meta-p" id="mTime">-</div>
+            <div class="meta-p" id="mChunks">-</div>
+            <div class="meta-p" id="mScore">-</div>
+            <div class="meta-p" id="mTokens">-</div>
+            <div class="meta-p">Claude 3.5 Sonnet</div>
+          </div>
+
+          <div class="src-title">Retrieved Chunks</div>
+          <div id="srcList">
+            <div
+              style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);padding:12px;background:var(--bg3);border:1px solid var(--border)">
+              No chunks retrieved yet</div>
+          </div>
+
+          <div class="ck-label">Chunk Activation Map</div>
+          <div class="ck-map" id="ckMap"></div>
+          <div class="ck-legend">
+            <span style="display:flex;align-items:center;gap:5px"><span
+                style="width:10px;height:9px;background:var(--accent);border-radius:1px;display:inline-block"></span><span>Retrieved</span></span>
+            <span style="display:flex;align-items:center;gap:5px"><span
+                style="width:10px;height:9px;background:var(--border);border-radius:1px;display:inline-block"></span><span>Not
+                retrieved</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row reveal" style="margin-top:2px">
+      <div class="stat-box">
+        <div class="stat-v" id="stQ">0</div>
+        <div class="stat-l">Queries Run</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-v" id="stT">-</div>
+        <div class="stat-l">Avg Response</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-v" id="stC">-</div>
+        <div class="stat-l">Chunks Indexed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-v">384</div>
+        <div class="stat-l">Embedding Dims</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="sec-lbl">Work History</div>
+    <h2 class="sec-title reveal">Where I've built<br>real things.</h2>
+
+    <div class="timeline reveal">
+      <div class="tl-item">
+        <div class="tl-top">
+          <div>
+            <div class="tl-role">UI/UX Design Intern</div>
+            <div class="tl-co">AI Soft LLC</div>
+          </div>
+          <div class="tl-date">Feb 2026 - Present · Remote, USA</div>
+        </div>
+        <div class="tl-bullets">
+          <div class="tl-b">Built production-ready RAG pipeline (LangChain + FAISS), reducing data lookup effort by 45%
+          </div>
+          <div class="tl-b">Developed multi-agent agentic AI system saving 10+ hours/week in manual operations</div>
+          <div class="tl-b">Integrated LLM APIs into user-facing workflows, reducing task completion time by 40%</div>
+        </div>
+        <div class="tl-tags"><span class="tl-tag">Python</span><span class="tl-tag">LangChain</span><span
+            class="tl-tag">FAISS</span><span class="tl-tag">LLM APIs</span><span class="tl-tag">JavaScript</span><span
+            class="tl-tag">REST APIs</span></div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <div>
+            <div class="tl-role">Software Engineer (Programmer Analyst)</div>
+            <div class="tl-co">Cognizant Technology Solutions</div>
+          </div>
+          <div class="tl-date">Sep 2022 - Jul 2024 · India</div>
+        </div>
+        <div class="tl-bullets">
+          <div class="tl-b">Built Java/Python backend services handling 50,000+ daily transactions at sub-150ms latency
+          </div>
+          <div class="tl-b">Implemented RAG pipelines with LlamaIndex + ChromaDB achieving 92% retrieval precision</div>
+          <div class="tl-b">Reduced CI/CD build times from 12 minutes to 4 minutes through pipeline optimization</div>
+          <div class="tl-b">Applied LoRA/QLoRA fine-tuning via Hugging Face, improving model accuracy by 22%</div>
+        </div>
+        <div class="tl-tags"><span class="tl-tag">Java</span><span class="tl-tag">Python</span><span
+            class="tl-tag">TypeScript</span><span class="tl-tag">AWS</span><span class="tl-tag">Azure</span><span
+            class="tl-tag">Kubernetes</span><span class="tl-tag">RAG</span><span class="tl-tag">LangChain</span></div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-top">
+          <div>
+            <div class="tl-role">Software Developer</div>
+            <div class="tl-co">Verzeo Technology</div>
+          </div>
+          <div class="tl-date">Sep 2021 - Jan 2022 · India</div>
+        </div>
+        <div class="tl-bullets">
+          <div class="tl-b">Built Java + JavaScript modules for web-based learning platform, reducing load time by 25%
+          </div>
+          <div class="tl-b">Developed REST API integrations for B2B platform, improving data freshness by 60%</div>
+          <div class="tl-b">Applied TDD practices achieving 85%+ code coverage across all shipped modules</div>
+        </div>
+        <div class="tl-tags"><span class="tl-tag">Java</span><span class="tl-tag">JavaScript</span><span
+            class="tl-tag">REST APIs</span><span class="tl-tag">SQL</span><span class="tl-tag">CI/CD</span><span
+            class="tl-tag">TDD</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills"
+    style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="sec-lbl">Technical Skills</div>
+    <h2 class="sec-title reveal">What I build with.</h2>
+
+    <div class="skills-grid reveal">
+      <div class="sk-group">
+        <div class="sk-cat">Languages</div>
+        <div class="sk-items">
+          <span class="sk-item">Java</span><span class="sk-item">Python</span><span
+            class="sk-item">TypeScript</span><span class="sk-item">JavaScript</span><span
+            class="sk-item">Kotlin</span><span class="sk-item">SQL</span>
+        </div>
+      </div>
+      <div class="sk-group">
+        <div class="sk-cat">AI / GenAI</div>
+        <div class="sk-items">
+          <span class="sk-item">LangChain</span><span class="sk-item">LlamaIndex</span><span
+            class="sk-item">FAISS</span><span class="sk-item">RAG</span><span class="sk-item">LoRA/PEFT</span><span
+            class="sk-item">Hugging Face</span><span class="sk-item">Prompt Engineering</span>
+        </div>
+      </div>
+      <div class="sk-group">
+        <div class="sk-cat">Frontend</div>
+        <div class="sk-items">
+          <span class="sk-item">React</span><span class="sk-item">Angular</span><span
+            class="sk-item">TypeScript</span><span class="sk-item">Redux</span><span class="sk-item">MFE</span><span
+            class="sk-item">Nx Framework</span>
+        </div>
+      </div>
+      <div class="sk-group">
+        <div class="sk-cat">Backend</div>
+        <div class="sk-items">
+          <span class="sk-item">SpringBoot</span><span class="sk-item">FastAPI</span><span
+            class="sk-item">Nest.js</span><span class="sk-item">REST APIs</span><span
+            class="sk-item">GraphQL</span><span class="sk-item">gRPC</span>
+        </div>
+      </div>
+      <div class="sk-group">
+        <div class="sk-cat">Cloud / DevOps</div>
+        <div class="sk-items">
+          <span class="sk-item">AWS</span><span class="sk-item">Azure</span><span class="sk-item">Kubernetes</span><span
+            class="sk-item">Docker</span><span class="sk-item">Terraform</span><span class="sk-item">CI/CD</span><span
+            class="sk-item">GitHub Actions</span>
+        </div>
+      </div>
+      <div class="sk-group">
+        <div class="sk-cat">Databases</div>
+        <div class="sk-items">
+          <span class="sk-item">PostgreSQL</span><span class="sk-item">DynamoDB</span><span
+            class="sk-item">Redis</span><span class="sk-item">MongoDB</span><span class="sk-item">Snowflake</span><span
+            class="sk-item">MySQL</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <div class="sec-lbl">Run It Yourself</div>
+    <h2 class="sec-title reveal">Up and running<br>in 5 minutes.</h2>
+
+    <div class="setup-wrap reveal">
+      <div>
+        <div class="s-step">
+          <div class="s-n">01</div>
+          <div>
+            <div class="s-title">Install dependencies</div>
+            <div class="s-desc">Python 3.9+. Sentence-transformers runs locally - no embedding API cost.</div>
+            <div class="s-cmd">cd backend && pip install -r requirements.txt</div>
+          </div>
+        </div>
+        <div class="s-step">
+          <div class="s-n">02</div>
+          <div>
+            <div class="s-title">Add your Anthropic API key</div>
+            <div class="s-desc">Copy the env template and paste your key from console.anthropic.com.</div>
+            <div class="s-cmd">cp .env.example .env</div>
+          </div>
+        </div>
+        <div class="s-step">
+          <div class="s-n">03</div>
+          <div>
+            <div class="s-title">Start the FastAPI server</div>
+            <div class="s-desc">Runs on port 8000. Auto-reloads on code changes.</div>
+            <div class="s-cmd">uvicorn main:app --reload --port 8000</div>
+          </div>
+        </div>
+        <div class="s-step">
+          <div class="s-n">04</div>
+          <div>
+            <div class="s-title">Build the FAISS index</div>
+            <div class="s-desc">Chunks the knowledge base, generates embeddings, saves FAISS index to disk.</div>
+            <div class="s-cmd">curl -X POST localhost:8000/api/index/default</div>
+          </div>
+        </div>
+        <div class="s-step">
+          <div class="s-n">05</div>
+          <div>
+            <div class="s-title">Open the frontend</div>
+            <div class="s-desc">No build step. Just open in browser. Works with or without the backend.</div>
+            <div class="s-cmd">open frontend/index.html</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div
+          style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--text3);text-transform:uppercase;margin-bottom:18px">
+          API Endpoints</div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <div style="background:var(--surface);border:1px solid var(--border);padding:14px 18px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span
+                style="font-family:'JetBrains Mono',monospace;font-size:8px;padding:2px 7px;background:var(--accent);color:var(--bg);font-weight:700">POST</span><span
+                style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)">/api/query</span>
+            </div>
+            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2)">Full RAG pipeline - answer
+              + sources + step timings</div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);padding:14px 18px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span
+                style="font-family:'JetBrains Mono',monospace;font-size:8px;padding:2px 7px;background:var(--accent);color:var(--bg);font-weight:700">POST</span><span
+                style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)">/api/index/default</span>
+            </div>
+            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2)">Build FAISS index from
+              knowledge_base.txt</div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);padding:14px 18px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span
+                style="font-family:'JetBrains Mono',monospace;font-size:8px;padding:2px 7px;background:var(--accent);color:var(--bg);font-weight:700">POST</span><span
+                style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)">/api/index/file</span>
+            </div>
+            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2)">Upload your own .txt file
+              and build index from it</div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);padding:14px 18px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span
+                style="font-family:'JetBrains Mono',monospace;font-size:8px;padding:2px 7px;background:var(--green);color:var(--bg);font-weight:700">GET</span><span
+                style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)">/api/search?query=</span>
+            </div>
+            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2)">Raw FAISS search - no LLM,
+              just retrieved chunks</div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);padding:14px 18px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span
+                style="font-family:'JetBrains Mono',monospace;font-size:8px;padding:2px 7px;background:var(--green);color:var(--bg);font-weight:700">GET</span><span
+                style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)">/api/health</span>
+            </div>
+            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2)">Health check - API status
+              + index info</div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);padding:14px 18px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span
+                style="font-family:'JetBrains Mono',monospace;font-size:8px;padding:2px 7px;background:var(--green);color:var(--bg);font-weight:700">GET</span><span
+                style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)">/api/stats</span>
+            </div>
+            <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text2)">Pipeline metrics - query
+              count, avg latency, index size</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="ft-brand">
+      Built by <span>Ritik Kumar Maddi</span><br>
+      MS Computer Science · Florida Atlantic University · GPA 3.89<br>
+      Stack: FastAPI · FAISS · sentence-transformers · Anthropic Claude · Vanilla JS
+    </div>
+    <div class="ft-links">
+      <a href="https://linkedin.com/in/ritik-kumar-maddi-768642208" class="ft-link" target="_blank">LinkedIn</a>
+      <a href="mailto:maddiritikkumar@gmail.com" class="ft-link">Email</a>
+      <a href="https://github.com" class="ft-link" target="_blank">GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    const API = 'http://localhost:8000';
+
+    // ── Cursor ────────────────────────────────────────────────────────────────────
+    const cur = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx + 'px'; cur.style.top = my + 'px'; });
+    (function aR() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(aR); })();
+    document.querySelectorAll('button,a,input').forEach(el => {
+      el.addEventListener('mouseenter', () => { ring.style.width = '44px'; ring.style.height = '44px'; });
+      el.addEventListener('mouseleave', () => { ring.style.width = '32px'; ring.style.height = '32px'; });
+    });
+
+    // ── Scroll reveal ─────────────────────────────────────────────────────────────
+    const obs = new IntersectionObserver(e => { e.forEach(x => { if (x.isIntersecting) x.target.classList.add('visible'); }); }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    // ── Chunk map init ────────────────────────────────────────────────────────────
+    const ckMap = document.getElementById('ckMap');
+    [44, 36, 52, 40, 48, 34, 56, 42, 36, 50, 44, 38, 52, 46, 40, 54, 36, 48, 42, 56, 34, 50].forEach(w => {
+      const b = document.createElement('div'); b.className = 'ck'; b.style.width = w + 'px'; ckMap.appendChild(b);
+    });
+
+    // ── Health check ──────────────────────────────────────────────────────────────
+    async function checkHealth() {
+      try {
+        const r = await fetch(API + '/api/health', { signal: AbortSignal.timeout(2500) });
+        if (r.ok) {
+          const d = await r.json();
+          document.getElementById('apiDot').style.cssText = 'width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pu 2s ease-in-out infinite';
+          document.getElementById('apiTxt').textContent = 'API Online';
+          if (d.chunk_count) document.getElementById('stC').textContent = d.chunk_count;
+        }
+      } catch {
+        document.getElementById('apiDot').style.background = 'var(--yellow)';
+        document.getElementById('apiDot').style.boxShadow = '0 0 8px var(--yellow)';
+        document.getElementById('apiTxt').textContent = 'Start backend to use live mode';
+      }
+    }
+    checkHealth();
+    setInterval(checkHealth, 6000);
+
+    // ── Simulated fallback answers ────────────────────────────────────────────────
+    const sim = {
+      "What is Ritik's experience?": {
+        answer: "Ritik Kumar Maddi has 2+ years of professional software engineering experience across 3 companies. He is currently a UI/UX Design Intern at AI Soft LLC (Remote, USA) since February 2026, where he builds AI-powered features and RAG systems. Before that, he worked as a Software Engineer (Programmer Analyst) at Cognizant Technology Solutions from September 2022 to July 2024, building Java/Python backend services and implementing RAG pipelines with LangChain and LlamaIndex. He also worked as a Software Developer at Verzeo Technology from September 2021 to January 2022, building Java and JavaScript modules for a learning platform.",
+        sources: [{ rank: 1, source: 'ritik_resume_projects.txt', content_preview: 'Ritik Kumar Maddi has 2+ years of professional software engineering experience...', similarity_score: 0.95 }, { rank: 2, source: 'ritik_resume_projects.txt', content_preview: 'Software Engineer (Programmer Analyst) at Cognizant Technology Solutions...', similarity_score: 0.91 }, { rank: 3, source: 'ritik_resume_projects.txt', content_preview: 'UI/UX Design Intern at AI Soft LLC since February 2026...', similarity_score: 0.87 }],
+        metrics: { total_time_ms: 1340, chunks_retrieved: 3, llm_model: 'claude-3-5-sonnet-20241022', top_similarity_score: 0.95, input_tokens: 812, output_tokens: 187 },
+        steps: { query_processing: { time_ms: 8 }, embedding: { time_ms: 42 }, vector_search: { time_ms: 18 }, context_ranking: { time_ms: 5 }, llm_generation: { time_ms: 1267 } }
+      },
+      "What projects has Ritik built?": {
+        answer: "Ritik has built several significant projects: (1) RAG Pipeline from Scratch - using Python, LangChain, FAISS, and FastAPI, achieving 91% retrieval precision up from 60%. (2) Multi-Agent AI Workflow System - LangChain multi-agent system improving task success from 71% to 93%. (3) Subscription Management Microservices Platform - Java/SpringBoot + Kafka + AWS ECS processing 100,000+ events/day. (4) CI/CD Pipeline Optimization - reduced build times from 12 minutes to 4 minutes. (5) Enterprise Messaging MFE Platform - Angular + Nx Framework + Module Federation with 92% test coverage. (6) AI-Powered Customer Support Platform - LLM-integrated ticket resolution reducing handling time by 40%.",
+        sources: [{ rank: 1, source: 'ritik_resume_projects.txt', content_preview: 'RAG Pipeline from Scratch - Python, LangChain, FAISS, FastAPI...', similarity_score: 0.96 }, { rank: 2, source: 'ritik_resume_projects.txt', content_preview: 'Multi-Agent AI Workflow System using LangChain...', similarity_score: 0.92 }, { rank: 3, source: 'ritik_resume_projects.txt', content_preview: 'Subscription Management Microservices Platform...', similarity_score: 0.88 }],
+        metrics: { total_time_ms: 1520, chunks_retrieved: 3, llm_model: 'claude-3-5-sonnet-20241022', top_similarity_score: 0.96, input_tokens: 956, output_tokens: 221 },
+        steps: { query_processing: { time_ms: 7 }, embedding: { time_ms: 39 }, vector_search: { time_ms: 15 }, context_ranking: { time_ms: 4 }, llm_generation: { time_ms: 1455 } }
+      },
+      "What AI/ML skills does Ritik have?": {
+        answer: "Ritik has strong hands-on AI/ML skills including: RAG architectures (LangChain, LlamaIndex, FAISS, ChromaDB, Pinecone), agentic AI systems and multi-agent orchestration, LLM APIs and prompt engineering, LoRA/QLoRA/PEFT fine-tuning using Hugging Face Transformers, vector databases and embeddings, transformer architectures, NLP, and MLOps practices. He has built production RAG systems achieving 91% retrieval precision, multi-agent systems improving task success from 71% to 93%, and applied fine-tuning improving model accuracy by 22%.",
+        sources: [{ rank: 1, source: 'ritik_resume_projects.txt', content_preview: 'AI and Machine Learning: LLM APIs, RAG Architectures, LangChain...', similarity_score: 0.97 }, { rank: 2, source: 'ritik_resume_projects.txt', content_preview: 'Applied LoRA and PEFT fine-tuning methods on domain-specific datasets...', similarity_score: 0.93 }],
+        metrics: { total_time_ms: 1180, chunks_retrieved: 2, llm_model: 'claude-3-5-sonnet-20241022', top_similarity_score: 0.97, input_tokens: 743, output_tokens: 164 },
+        steps: { query_processing: { time_ms: 6 }, embedding: { time_ms: 40 }, vector_search: { time_ms: 14 }, context_ranking: { time_ms: 4 }, llm_generation: { time_ms: 1116 } }
+      },
+      "Tell me about the RAG project": {
+        answer: "Ritik built a production-ready RAG pipeline from scratch. The system uses Python and LangChain for orchestration, FAISS as the vector store, OpenAI text-embedding-3-small (1536-dim) for embeddings, and GPT-4 for generation, with a FastAPI backend exposing the pipeline as REST endpoints. The key optimization was in the chunking strategy - moving from large chunks to 512-token chunks with 64-token overlap and adding metadata filtering. This improved retrieval precision from ~60% to 91% and reduced hallucination to near zero. The main learning: the problem is never the LLM - it's always the retrieval layer.",
+        sources: [{ rank: 1, source: 'ritik_resume_projects.txt', content_preview: 'RAG Pipeline from Scratch - precision improved from 60% to 91%...', similarity_score: 0.98 }, { rank: 2, source: 'ritik_resume_projects.txt', content_preview: 'The key learnings: the problem is never the LLM...', similarity_score: 0.94 }],
+        metrics: { total_time_ms: 1090, chunks_retrieved: 2, llm_model: 'claude-3-5-sonnet-20241022', top_similarity_score: 0.98, input_tokens: 687, output_tokens: 198 },
+        steps: { query_processing: { time_ms: 7 }, embedding: { time_ms: 38 }, vector_search: { time_ms: 13 }, context_ranking: { time_ms: 3 }, llm_generation: { time_ms: 1029 } }
+      },
+      "Is Ritik eligible to work in the US?": {
+        answer: "Yes. Ritik Kumar Maddi is on OPT (Optional Practical Training) and is fully eligible to work in the United States. He is currently pursuing his MS in Computer Science at Florida Atlantic University (Boca Raton, FL) and can work under OPT/CPT authorization. He is open to employer sponsorship for an H-1B visa in the future. He is not a US citizen or green card holder.",
+        sources: [{ rank: 1, source: 'ritik_resume_projects.txt', content_preview: 'Ritik is on OPT (Optional Practical Training) and eligible to work in the US...', similarity_score: 0.96 }],
+        metrics: { total_time_ms: 890, chunks_retrieved: 1, llm_model: 'claude-3-5-sonnet-20241022', top_similarity_score: 0.96, input_tokens: 512, output_tokens: 112 },
+        steps: { query_processing: { time_ms: 5 }, embedding: { time_ms: 37 }, vector_search: { time_ms: 12 }, context_ranking: { time_ms: 3 }, llm_generation: { time_ms: 833 } }
+      },
+    };
+
+    // ── State ─────────────────────────────────────────────────────────────────────
+    let totalQ = 0, totalMs = 0;
+    function sl(ms) { return new Promise(r => setTimeout(r, ms)); }
+    function sq(btn) { document.getElementById('qInp').value = btn.textContent; }
+
+    // ── Main query function ───────────────────────────────────────────────────────
+    async function runQuery() {
+      const q = document.getElementById('qInp').value.trim();
+      if (!q) return;
+
+      const btn = document.getElementById('runBtn');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+
+      resetUI();
+      setBadge('run');
+
+      let data;
+      try {
+        const res = await fetch(API + '/api/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q }),
+          signal: AbortSignal.timeout(30000)
+        });
+        document.getElementById('httpStatus').textContent = res.status + ' OK';
+        document.getElementById('httpStatus').style.color = 'var(--green)';
+        data = await res.json();
+        toast('Live response from Claude API', 'ok');
+      } catch {
+        document.getElementById('httpStatus').textContent = 'Simulated';
+        document.getElementById('httpStatus').style.color = 'var(--yellow)';
+        data = sim[q] || sim["What is Ritik's experience?"];
+        toast('Backend offline - showing simulated response', 'warn');
+      }
+
+      await animateSteps(data.steps);
+
+      // Show response
+      document.getElementById('respEmpty').style.display = 'none';
+      const rt = document.getElementById('respText');
+      rt.style.display = 'block';
+      await typeWrite(rt, data.answer);
+
+      // Meta
+      document.getElementById('respMeta').style.display = 'flex';
+      document.getElementById('mTime').textContent = '⏱ ' + (data.metrics.total_time_ms || 0) + 'ms';
+      document.getElementById('mChunks').textContent = '📄 ' + (data.metrics.chunks_retrieved || 0) + ' chunks';
+      document.getElementById('mScore').textContent = '🎯 ' + (data.metrics.top_similarity_score || 0);
+      document.getElementById('mTokens').textContent = '🔤 ' + (data.metrics.output_tokens || 0) + ' tokens';
+
+      // Sources
+      renderSources(data.sources || []);
+
+      // Chunk map
+      activateChunks(data.sources || []);
+
+      // Stats
+      totalQ++; totalMs += (data.metrics.total_time_ms || 1200);
+      document.getElementById('stQ').textContent = totalQ;
+      document.getElementById('stT').textContent = Math.round(totalMs / totalQ) + 'ms';
+
+      setBadge('done');
+      btn.disabled = false; btn.textContent = 'Run →';
+    }
+
+    // ── Animate steps ─────────────────────────────────────────────────────────────
+    async function animateSteps(steps) {
+      const order = ['query_processing', 'embedding', 'vector_search', 'context_ranking', 'llm_generation'];
+      const ids = ['ts1', 'ts2', 'ts3', 'ts4', 'ts5'];
+      const ss = ['ts1s', 'ts2s', 'ts3s', 'ts4s', 'ts5s'];
+      const tt = ['ts1t', 'ts2t', 'ts3t', 'ts4t', 'ts5t'];
+      const act = ['Processing query...', 'Generating 384-dim vector...', 'Searching FAISS index...', 'Ranking by similarity score...', 'Calling Claude API...'];
+      const dn = ['Query tokenized', 'Embedding complete', 'Chunks retrieved', 'Context ranked', 'Response generated'];
+
+      for (let i = 0; i < ids.length; i++) {
+        await sl(280);
+        document.getElementById(ids[i]).className = 'ts active';
+        document.getElementById(ss[i]).textContent = act[i];
+        const ms = steps && steps[order[i]] ? steps[order[i]].time_ms : (50 + Math.random() * 150);
+        await sl(Math.min(ms * 0.3 + 200, 500));
+        document.getElementById(ids[i]).className = 'ts done';
+        document.getElementById(ss[i]).textContent = dn[i];
+        document.getElementById(tt[i]).textContent = Math.round(ms) + 'ms';
+      }
+    }
+
+    // ── Render sources ────────────────────────────────────────────────────────────
+    function renderSources(sources) {
+      const el = document.getElementById('srcList');
+      el.innerHTML = '';
+      sources.forEach((s, i) => {
+        setTimeout(() => {
+          const score = s.similarity_score || 0.8;
+          const d = document.createElement('div');
+          d.className = 'src-row';
+          d.innerHTML = `<span class="src-rank">#${s.rank}</span><span class="src-name" title="${s.content_preview}">${s.source}</span><div class="src-bar"><div class="src-fill" style="width:${score * 100}%"></div></div><span class="src-score">${score}</span>`;
+          el.appendChild(d);
+        }, i * 80);
+      });
+    }
+
+    // ── Activate chunk map ────────────────────────────────────────────────────────
+    function activateChunks(sources) {
+      document.querySelectorAll('.ck').forEach(c => c.classList.remove('hit'));
+      const idxs = [2, 7, 12, 4, 9, 15, 1, 18];
+      sources.forEach((_, i) => {
+        setTimeout(() => {
+          const cks = document.querySelectorAll('.ck');
+          if (cks[idxs[i]]) cks[idxs[i]].classList.add('hit');
+        }, i * 100);
+      });
+    }
+
+    // ── Typewriter ────────────────────────────────────────────────────────────────
+    async function typeWrite(el, text, speed = 10) {
+      el.textContent = '';
+      for (let i = 0; i < text.length; i++) { el.textContent += text[i]; if (i % 5 === 0) await sl(speed); }
+    }
+
+    // ── Reset ─────────────────────────────────────────────────────────────────────
+    function resetUI() {
+      ['ts1', 'ts2', 'ts3', 'ts4', 'ts5'].forEach(id => document.getElementById(id).className = 'ts');
+      ['ts1s', 'ts2s', 'ts3s', 'ts4s', 'ts5s'].forEach(id => document.getElementById(id).textContent = 'Waiting');
+      ['ts1t', 'ts2t', 'ts3t', 'ts4t', 'ts5t'].forEach(id => document.getElementById(id).textContent = '-');
+      document.getElementById('respEmpty').style.display = 'flex';
+      document.getElementById('respText').style.display = 'none';
+      document.getElementById('respText').textContent = '';
+      document.getElementById('respMeta').style.display = 'none';
+      document.getElementById('srcList').innerHTML = '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:var(--text3);padding:12px;background:var(--bg3);border:1px solid var(--border)">Retrieving...</div>';
+      document.querySelectorAll('.ck').forEach(c => c.classList.remove('hit'));
+    }
+
+    // ── Badge ─────────────────────────────────────────────────────────────────────
+    function setBadge(state) {
+      const rb = document.getElementById('runBadge');
+      const rsb = document.getElementById('respBadge');
+      if (state === 'run') { rb.className = 'd-badge badge-run'; rb.textContent = 'RUNNING'; rsb.className = 'd-badge badge-run'; rsb.textContent = 'GENERATING'; }
+      if (state === 'done') { rb.className = 'd-badge badge-done'; rb.textContent = 'COMPLETE'; rsb.className = 'd-badge badge-done'; rsb.textContent = 'COMPLETE'; }
+    }
+
+    // ── Toast ─────────────────────────────────────────────────────────────────────
+    function toast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.className = 'toast ' + (type || '');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    // ── Enter key ─────────────────────────────────────────────────────────────────
+    document.getElementById('qInp').addEventListener('keydown', e => { if (e.key === 'Enter') runQuery(); });
+  </script>
+</body>
+
+</html>
